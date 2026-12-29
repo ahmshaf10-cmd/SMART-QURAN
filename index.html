@@ -677,8 +677,8 @@ body.gone #side{top:0!important}
 <script>
 (()=>{let lock=false,t;const B=document.body,u=el('button');u.id='unlock';u.textContent='🔓';u.title='Unlock bars';u.setAttribute('aria-label','Unlock bars');u.hidden=true;B.append(u);
 const micOn=()=>!!rec||[...document.querySelectorAll('button.on')].some(b=>b.textContent.includes('Stop recording'));
-const busy=()=>document.querySelector('dialog[open],#sheet.open')||document.activeElement?.matches('header select,header input');
-const hide=()=>{if(busy())return wait();B.classList.add('gone')};
+const busy=()=>document.querySelector('dialog[open],#sheet.open');
+const hide=()=>{if(busy())return wait();if(document.activeElement?.closest('header'))document.activeElement.blur();B.classList.add('gone')};
 const wait=()=>{clearTimeout(t);t=setTimeout(hide,micOn()?2000:5000)};
 const sync=()=>{const l=lock&&micOn();B.classList.toggle('locked',l);u.hidden=!l;if(l)B.classList.add('gone')};
 const show=()=>{sync();if(B.classList.contains('locked'))return;B.classList.remove('gone');wait()};
