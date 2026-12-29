@@ -550,3 +550,119 @@ body.app nav button.on::after{content:'';position:absolute;bottom:3px;width:18px
 #mic-none{}button.on{opacity:1}
 #sheet.open{border-top:1px solid #e8c26888!important;box-shadow:0 -8px 34px #e8c26833!important}
 </style>
+<style>
+header{background:radial-gradient(120% 140% at 50% 0,color-mix(in srgb,var(--main) 45%,#000),#04070f 75%)!important;padding-block:9px!important;border-bottom:0!important;box-shadow:0 6px 26px #35d6ff40!important}
+header::after{height:3px!important;background:linear-gradient(90deg,#35d6ff,#f7dc8e,#35d6ff)!important;box-shadow:0 0 14px #35d6ff}
+header button,header select,header input[type=number]{background:#0b1a2e!important;border:1px solid #35d6ff88!important;color:#eafaff!important;border-radius:10px!important;box-shadow:inset 0 0 12px #35d6ff30}
+header button.on,header #dash{background:linear-gradient(135deg,#fff0b8,#d4a23a)!important;color:#0b1420!important;border-color:#fff0b8!important;box-shadow:0 0 20px #f7dc8ecc!important}
+body.app nav{background:#04070ff2!important;border:2px solid #35d6ff!important;box-shadow:0 0 22px #35d6ff80,inset 0 0 18px #35d6ff30!important}
+body.app nav button{color:#bff1ff}body.app nav button.on{box-shadow:0 0 22px #f7dc8e!important}
+</style>
+<style>
+.card.ok{border:1px solid #4ade80;background:#22c55e2e!important}
+.card.ok::before{content:'✓';flex:none;width:32px;height:32px;border-radius:50%;background:#22c55e;color:#fff;font:800 20px/32px system-ui;text-align:center;box-shadow:0 0 14px #22c55eaa}
+</style>
+<style>
+.today h4{margin:12px 0 4px;font-size:18px}.today .card{padding:14px}.today .card b{font-size:17px}.today .card small{font-size:13px}
+.today .card button{height:42px!important;padding:0 16px}.today .card button[data-t]{background:#22c55e!important;color:#04210f!important;font-weight:800}.today .card.ok button[data-t]{background:#ffffff14!important;color:#fff!important}
+.set summary{cursor:pointer;font-weight:700;padding:6px 0}
+</style>
+<script>
+const plan0=plan;plan=function(){const n=plan0(),fresh=new Set((S.log[day(new Date())]||[]).flatMap(([a,b])=>[...Array(b-a+1).keys()].map(i=>a+i)));n.manzil=(n.manzil||[]).filter(p=>!fresh.has(p));return n};
+const dash2=dash;dash=function(){dash2();const D=$('dlg'),cards=[...D.querySelectorAll('.card')];if(cards.length<3)return;
+ const info=[['📖 Sabaq','New lesson to memorise today'],['🔁 Sabqi','Revise your recent lessons'],['🕌 Manzil','Revise your older memorisation']];
+ const box_=el('div');box_.className='today';const n=cards.filter(c=>c.classList.contains('ok')).length;
+ const due=cards.filter(c=>c.querySelector('[data-t]')).length;
+ box_.innerHTML=`<h4>Today: ${n} of ${due} done</h4><progress max="${due||1}" value="${n}" style="width:100%"></progress>`;
+ cards.forEach((c,i)=>{const s=c.querySelector('small'),pages=s.textContent;c.querySelector('b').textContent=info[i][0];s.textContent=info[i][1];
+  s.insertAdjacentHTML('afterend',`<small><b>${pages}</b></small>`);const o=c.querySelector('[data-o]'),t=c.querySelector('[data-t]');
+  if(o)o.textContent='Read';if(t&&!c.classList.contains('ok'))t.textContent='✓ Done';box_.append(c)});
+ D.querySelector('.tiles').after(box_);
+ const set=D.querySelector('.set'),h=set.querySelector('h4');if(h){const d=el('details');d.open=!!dash.set;d.innerHTML='<summary>⚙️ Change my plan</summary>';h.remove();d.append(...set.childNodes);d.ontoggle=()=>dash.set=d.open;set.append(d)}};
+</script>
+<style>
+.streak{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;background:linear-gradient(120deg,#f7862833,#e8c26822);border:1px solid #e8c26866}.streak b{font-size:28px}.streak small{display:block;font-size:11px}.streak div{display:flex;flex:1;justify-content:space-between}.streak i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 12px system-ui;background:#ffffff14}.streak i.y{background:linear-gradient(135deg,#ffd76a,#f07c2a);color:#241000;box-shadow:0 0 12px #f7a02899}
+.pc{border:1px solid #e8c26855;border-radius:16px;padding:12px;margin:8px 0;background:#ffffff0d}.pc.ok{border-color:#4ade80;background:#22c55e2e}.pc b{font-size:17px}.pc small,.pc strong{display:block}.pc p{display:flex;gap:6px;margin:8px 0 0}.pc input{flex:1;min-width:0;border-radius:99px;border:0;padding:0 12px}.wd{display:flex;flex-wrap:wrap;gap:10px}
+.pg{-webkit-user-select:none;user-select:none}
+#side{position:fixed;right:0;top:56px;bottom:74px;width:min(42vw,520px);min-width:240px;overflow:auto;z-index:2;padding:8px 18px;box-sizing:border-box;background:var(--panel);color:#eaf4fb;border-left:2px solid #e8c268;font:16px/1.6 system-ui}#side[hidden]{display:none}
+#cheer{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#000c;color:#fff;text-align:center;overflow:hidden}#cheer>div{padding:28px;margin:16px;border:2px solid #e8c268;border-radius:28px;background:#10233a;box-shadow:0 0 50px #e8c268aa;animation:pop .7s}#cheer span{font-size:72px}#cheer b{font-size:34px;color:#f7dc8e}#cheer.big>div{background:linear-gradient(145deg,#3b1d68,#0d2a4a,#5a430d);box-shadow:0 0 110px #ffd76a;border-width:4px}#cheer i{position:absolute;top:-40px;font-size:24px;animation:fall 3s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+<script>
+(()=>{
+const H2=S.h=Object.assign({days:[0,1,2,3,4,5,6],done:{},amt:Math.ceil(S.rate)||1,sq:5},S.h);
+const key=()=>day(new Date()),pageFirst=p=>byPage[Math.min(604,Math.max(1,p))][0],juzOf=p=>{let j=0;while(j<29&&p>=JP[j+1])j++;return j};
+const halves=()=>{const o=[];for(let j=(S.tj??29)+1;j<30;j++){const[a,b]=jr(j);o.push([a,a+9,j,1],[a+10,b,j,2])}return o};
+function init(){const j=S.tj??29;if(H2.d===undefined){const p=S.sp>=jr(j)[0]&&S.sp<=jr(j)[1]?S.sp:jr(j)[0];H2.d=pageFirst(p)}}
+const rng=(a,b)=>a===b?`Page ${a}`:`Pages ${a}–${b}`;
+function tasks(){init();const out=[],j=S.tj??29,a=ayat[H2.d]||ayat[0],p=a.p,end=Math.min(jr(j)[1],p+H2.amt-1);
+ out.push({k:'dars',t:'📖 Dars',s:'New lesson',r:[p,Math.max(p,end)],x:H2.d>pageFirst(p)?`from ${N[a.s-1]} ${a.s}:${a.v}`:''});
+ const l=p>jr(j)[0]?p-1:j<29?jr(j+1)[1]:0;out.push({k:'sq',t:'🔁 Sabqi',s:`Last ${H2.sq} pages of your dars`,r:l?[Math.max(jr(juzOf(l))[0],l-H2.sq+1),l]:null});
+ {const t=out.at(-1),jj=l?juzOf(l):29,left=t.r?H2.sq-(t.r[1]-t.r[0]+1):0;if(left>0&&jj<29){const e=jr(jj+1)[1];t.x=`+ ${rng(e-left+1,e).toLowerCase()}`}}
+ const h=halves();let m=H2.m,c=h.find(x=>m>=x[0]&&m<=x[1]);if(!c&&h.length){c=h[0];m=c[0]}
+ out.push({k:'mu',t:'🕌 Muraja',s:c?`Juz ${c[2]+1}, ${c[3]===1?'first':'second'} half`:'No juz after your dars juz yet',r:c?[m,c[1]]:null});return out}
+function finish(k,t,upto){const before={d:H2.d,m:H2.m,tj:S.tj};
+ if(k==='dars'){let i;const m=upto&&upto.match(/^(\d+):(\d+)$/);
+  if(m)i=ayat.findIndex(a=>a.s==m[1]&&a.v==m[2]);else{const p=upto?+upto:t.r[1];i=byPage[p]?byPage[p].at(-1):-1}
+  if(i<0)return alert('Enter a page (like 582) or surah:ayah (like 78:12).');H2.d=Math.min(i+1,ayat.length-1);
+  const j=S.tj??29;if(ayat[H2.d].p>jr(j)[1]&&j>0){S.tj=tj=j-1;H2.d=pageFirst(jr(j-1)[0])}}
+ else if(k==='mu'){const p=upto?+upto:t.r[1];if(!(p>=1&&p<=604))return alert('Enter a page number.');H2.m=p+1}
+ H2.done[k]={d:key(),before,s:t.s,label:upto?'up to '+upto:rng(...t.r)+' '+(t.x||'')};S.days_=[...new Set([...(S.days_||[]),key()])];save();dash();cheer()}
+function undo(k){Object.assign(H2,{d:H2.done[k].before.d,m:H2.done[k].before.m});S.tj=tj=H2.done[k].before.tj??29;delete H2.done[k];
+ if(!Object.values(H2.done).some(x=>x.d===key()))S.days_=(S.days_||[]).filter(x=>x!==key());save();dash()}
+function streakN(){const act=new Set([...(S.days_||[]),...Object.keys(S.log)]);let n=0;const d=new Date();if(!act.has(day(d)))d.setDate(d.getDate()-1);
+ for(let i=0;i<4000;i++,d.setDate(d.getDate()-1)){if(act.has(day(d)))n++;else if(H2.days.includes(d.getDay()))break}return[n,act]}
+function cheer(){const[n]=streakN();if(!n||n%10||H2.cel===n)return;H2.cel=n;save();const big=n%60===0,c=el('div');c.id='cheer';c.className=big?'big':'';
+ c.innerHTML=`<div><span>${big?'👑':'🎉'}</span><h2>${big?'SubhanAllah! A legendary milestone':'MashaAllah!'}</h2><b>${n} day streak</b><p>${big?'Sixty days of dedication. May Allah make the Quran the light of your heart.':n>30?'Outstanding consistency. Keep shining!':'Brilliant work. Keep going!'}</p><button>Alhamdulillah</button></div>`+
+  [...Array(Math.min(90,20+n/2|0)*(big?2:1))].map(()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*2}s">${['✨','⭐','🌙','🎊'][Math.random()*4|0]}</i>`).join('');
+ ($('dlg').open?$('dlg'):document.body).append(c);c.querySelector('button').onclick=()=>c.remove()}
+const dashOld=dash;dash=function(){const top=$('dlg').scrollTop;tj=S.tj??29;dashOld();const D=$('dlg');
+ D.querySelectorAll('.today,.set,.week').forEach(e=>{if(e.className==='week')e.previousElementSibling.remove();e.remove()});
+ const box_=el('div');D.querySelector('.tiles').after(box_);if(!ayat.length){box_.textContent='Loading your plan…';data().then(()=>D.open&&dash());return}
+ const[n,act]=streakN(),T_=tasks(),rest=!H2.days.includes(new Date().getDay());
+ const dots=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return`<i class="${act.has(day(d))?'y':''}">${'SMTWTFS'[d.getDay()]}</i>`}).join('');
+ const sel=(id,a,v)=>`<select id="${id}">${a.map(([x,t])=>`<option value="${x}" ${x==v?'selected':''}>${t}</option>`).join('')}</select>`,J=[...Array(30).keys()].map(i=>[i,'Juz '+(i+1)]),h=halves();
+ box_.innerHTML=`<div class="streak"><b>🔥 ${n}<small>day streak</small></b><div>${dots}</div></div>${rest?'<p>Today is a rest day.</p>':''}`+T_.map((t,i)=>{const d=H2.done[t.k],ok=d&&d.d===key();
+  return`<div class="pc${ok?' ok':''}"><b>${ok?'✅ ':''}${t.t}</b><small>${ok&&d.s||t.s}</small><strong>${ok?'Done: '+d.label:t.r?rng(...t.r)+' '+(t.x||''):'Nothing yet'}</strong>${ok?`<p><button data-u="${t.k}">Undo</button></p>`:t.r?`<p><button data-r="${i}">Read</button><button class="gold" data-ok="${i}">✓ Done</button></p>${t.k!=='sq'?`<p><input id="up${i}" placeholder="${t.k==='dars'?'Did more/less? page or 78:12':'Did more/less? last page'}"><button data-up="${i}">Save</button></p>`:''}`:''}</div>`}).join('')+
+  `<details ${H2.open?'open':''}><summary>⚙️ Change my plan</summary><p>Dars juz ${sel('pj',J,S.tj??29)}</p><p>Dars is at page <input type="number" id="pp" value="${ayat[H2.d].p}"></p><p>Dars pages a day <input type="number" id="pa" min="1" value="${H2.amt}"></p><p>Sabqi pages <input type="number" id="ps" min="1" value="${H2.sq}"></p>${h.length?`<p>Start muraja from ${sel('pm',h.map(x=>[x[0],`Juz ${x[2]+1}, ${x[3]===1?'first':'second'} half`]),h.find(x=>H2.m>=x[0]&&H2.m<=x[1])?.[0])}</p>`:''}<p class="wd">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((w,i)=>`<label>${w}<input type="checkbox" data-w="${i}" ${H2.days.includes(i)?'checked':''}></label>`).join('')}</p></details>`;
+ const q=s=>box_.querySelectorAll(s),up=()=>{save();dash()};
+ q('[data-r]').forEach(b=>b.onclick=()=>{D.close();go(T_[b.dataset.r].r[0])});
+ q('[data-ok]').forEach(b=>b.onclick=()=>{const t=T_[b.dataset.ok];finish(t.k,t)});
+ q('[data-up]').forEach(b=>b.onclick=()=>{const v=$('up'+b.dataset.up).value.trim();if(v)finish(T_[b.dataset.up].k,T_[b.dataset.up],v)});
+ q('[data-u]').forEach(b=>b.onclick=()=>undo(b.dataset.u));
+ box_.querySelector('details').ontoggle=e=>H2.open=e.target.open;
+ $('pj').onchange=e=>{S.tj=tj=+e.target.value;H2.d=pageFirst(jr(tj)[0]);delete H2.m;up()};
+ $('pp').onchange=e=>{const p=Math.min(604,Math.max(1,+e.target.value||1));S.tj=tj=juzOf(p);H2.d=pageFirst(p);up()};
+ $('pa').onchange=e=>{H2.amt=Math.max(1,+e.target.value||1);up()};$('ps').onchange=e=>{H2.sq=Math.max(1,+e.target.value||5);up()};
+ $('pm')&&($('pm').onchange=e=>{H2.m=+e.target.value;up()});
+ q('[data-w]').forEach(c=>c.onchange=()=>{H2.days=[...q('[data-w]:checked')].map(x=>+x.dataset.w);up()});D.scrollTop=top};
+// translation
+let tr;const english=()=>tr||(tr=fetch('https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/eng-ummmuhammad.min.json').then(r=>r.json()).then(j=>j.quran.map(v=>v.text.replace(/</g,'&lt;'))).catch(e=>{tr=null;throw e}));
+let hold,xy;const cancel=()=>clearTimeout(hold);
+m.addEventListener('pointerdown',e=>{cancel();const b=e.target.closest('.pg');if(!b||pen||e.button)return;xy=[e.clientX,e.clientY];const r=b.getBoundingClientRect(),x=(xy[0]-r.left)/r.width*807,y=(xy[1]-r.top)/r.height*1205;
+ hold=setTimeout(async()=>{try{await data();const i=(byPage[+b.dataset.p]||[]).find(i=>segs(i).some(([a,c,w,h])=>x>=a&&x<=a+w&&y>=c&&y<=c+h));if(i===undefined)return;const t=await english(),a=ayat[i];
+  box(`<h3>${N[a.s-1]} ${a.s}:${a.v}</h3><p class="ar" dir="rtl">${a.t}</p><p>${t[i]}</p>`)}catch(_){alert('Could not load the translation. Check your internet.')}},550)},true);
+['pointerup','pointercancel','scroll'].forEach(n=>addEventListener(n,cancel,true));addEventListener('pointermove',e=>{if(xy&&Math.hypot(e.clientX-xy[0],e.clientY-xy[1])>10)cancel()},true);
+m.addEventListener('contextmenu',e=>e.preventDefault());
+const side=el('aside');side.id='side';side.hidden=true;document.body.append(side);let shown,timer;
+async function paint(){const p=dual?cur-(cur+1)%2:cur;if(p===shown)return;shown=p;try{await data();const t=await english();
+ side.innerHTML=(dual?[p,p+1]:[p]).flatMap(n=>byPage[n]||[]).map(i=>`<p><b>${ayat[i].s}:${ayat[i].v}</b> ${t[i]}</p>`).join('');side.scrollTop=0}catch(_){side.textContent='Could not load the translation.';shown=0}}
+mk('🌐 Translation',b=>{side.hidden=!side.hidden;b.classList.toggle('on',!side.hidden);clearInterval(timer);if(!side.hidden){side.style.top=document.querySelector('header').offsetHeight+'px';shown=0;paint();timer=setInterval(paint,600)}});
+// recording
+const rd=el('dialog');rd.id='recdlg';document.body.append(rd);let mr,url;
+rd.addEventListener('close',()=>{rd.innerHTML='';URL.revokeObjectURL(url);url=null});rd.onclick=e=>{if(e.target===rd)rd.close()};
+mk('⏺ Record',async b=>{if(mr){mr.stop();return}try{const s=await navigator.mediaDevices.getUserMedia({audio:true});let parts=[];mr=new MediaRecorder(s);mr.ondataavailable=e=>parts.push(e.data);
+  mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());url=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));parts=[];mr=null;b.textContent='⏺ Record';b.classList.remove('on');
+   rd.innerHTML=`<h3>Your recitation</h3><audio controls autoplay src="${url}"></audio><p><button>✕ Delete</button></p>`;rd.querySelector('button').onclick=()=>rd.close();rd.showModal()};
+  mr.start();b.textContent='⏹ Stop recording';b.classList.add('on')}catch(_){mr=null;alert('Please allow the microphone to record.')}});
+window.cheerTest=cheer})();
+</script>
+<style>
+header,body.app nav,#sheet{backdrop-filter:none!important}
+body.app nav{background:#04070ff7!important;contain:layout style}
+dialog,#side{overscroll-behavior:contain;contain:content}
+.mc,.pc,#res .row{content-visibility:auto;contain-intrinsic-size:auto 90px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+data().catch(()=>{});
+</script>
