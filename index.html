@@ -404,7 +404,7 @@ main{overscroll-behavior:contain}
 <script>
 S.m=S.m||{};const WEEK=6048e5,prune=()=>{for(const q in S.m)if(Date.now()-S.m[q].t>WEEK)delete S.m[q]};prune();
 let sess=new Set(),T=null,liveKind={};
-const txt=q=>{const a=ayat[W[q]];return a.t.split(' ').filter(w=>norm(w).trim())[q-a.first]||''};
+const wtxt=q=>{const a=ayat[W[q]];return a.t.split(' ').filter(w=>norm(w).trim())[q-a.first]||''};
 const ref=i=>`${N[ayat[i].s-1]} ${ayat[i].s}:${ayat[i].v}`;
 align=function(h,from){let j=from,lost=0;const wrong=[],ok=[],kind={};
  for(const w of h){let k=0,near=false;
@@ -431,7 +431,7 @@ let nt;const peek=()=>{if(!rec)return;document.body.classList.remove('quiet');cl
 ['pointerdown','pointermove'].forEach(e=>addEventListener(e,peek,{passive:true}));
 function box(html,on={}){const d=$('dlg');d.innerHTML=html+' <button id="x">Close</button>';for(const k in on)$(k).onclick=on[k];$('x').onclick=()=>d.close();if(!d.open)d.showModal()}
 async function mistakes(){await data();prune();save();const g={};for(const q in S.m)(g[W[q]]=g[W[q]]||[]).push(+q);const ids=Object.keys(g).map(Number);
- box(`<h3>Mistakes (last 7 days)</h3>${ids.map(i=>`<div class="card"><div><b>${ref(i)}</b><small dir="rtl">${g[i].map(q=>txt(q)).join(' ، ')}</small><small>${[...new Set(g[i].map(q=>S.m[q].k))]}</small></div><button data-go="${i}">Go</button><button data-pr="${i}">Practise</button></div>`).join('')||'<p>None.</p>'}`,ids.length?{all:()=>run([{name:'You',list:shuffle(ids)}],true)}:{});
+ box(`<h3>Mistakes (last 7 days)</h3>${ids.map(i=>`<div class="card"><div><b>${ref(i)}</b><small dir="rtl">${g[i].map(q=>wtxt(q)).join(' ، ')}</small><small>${[...new Set(g[i].map(q=>S.m[q].k))]}</small></div><button data-go="${i}">Go</button><button data-pr="${i}">Practise</button></div>`).join('')||'<p>None.</p>'}`);
  if(ids.length)$('x').insertAdjacentHTML('beforebegin','<button id="all">Practise all</button>'),$('all').onclick=()=>run([{name:'You',list:shuffle(ids)}],true);
  $('dlg').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('dlg').close();go(ayat[b.dataset.go].p)});
  $('dlg').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>run([{name:'You',list:[+b.dataset.pr]}],true))}
