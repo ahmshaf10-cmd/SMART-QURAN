@@ -1,23 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14486b"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin><script>try{const l=document.createElement("link");l.rel="preload";l.as="image";l.crossOrigin="anonymous";l.href="https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/kfgqpc/hafs-wasat/"+(+localStorage.getItem("page")||1)+".jpg";document.head.append(l)}catch(e){}</script><title>Quran Reader</title>
 <style>
-html,body{margin:0;height:100%;background:#0f2233;color:#eaf4fb;font:14px system-ui,sans-serif}
+:root{--bg:#0f2233;--main:#14486b;--top:#17537a;--bar:#124263;--panel:#10293d;--mark:#bfe3f7;--page:#d9f0ff;--hue:185deg;}
+:root[data-theme=original]{--bg:#0f2233;--main:#14486b;--top:#17537a;--bar:#124263;--panel:#10293d;--mark:#bfe3f7;--page:#d9f0ff;--hue:0deg;}
+:root[data-theme=gold]{--bg:#241a07;--main:#6e5314;--top:#80621a;--bar:#5c450f;--panel:#32250b;--mark:#f5dc97;--page:#fff0c4;--hue:0deg;}
+:root[data-theme=purple]{--bg:#1d1230;--main:#4b2a78;--top:#59338c;--bar:#3e2264;--panel:#281942;--mark:#dcc8fa;--page:#eee2ff;--hue:245deg;}
+:root[data-theme=royal]{--bg:#0a1140;--main:#1f35a8;--top:#2742c4;--bar:#1b2d8c;--panel:#121c5c;--mark:#c3ceff;--page:#e3e8ff;--hue:200deg;}
+
+html,body{margin:0;height:100%;background:var(--bg);color:#eaf4fb;font:14px system-ui,sans-serif}
 body{display:flex;flex-direction:column}
-header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:#14486b}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;background:var(--main)}
 select,button,input{font:inherit}select,button,input[type=number]{background:#fff;color:#123;border:0;border-radius:6px;padding:4px 8px}
 input[type=number]{width:64px}input[type=range]{width:90px}#where{margin-left:auto;font-weight:600}
 main{flex:1;overflow:auto;cursor:grab;user-select:none}main.drag{cursor:grabbing}
 .spread{display:flex;direction:rtl;justify-content:center;width:max-content;min-width:100%;margin-bottom:6px}
-.pg{width:var(--w);aspect-ratio:807/1205;background:#d9f0ff;filter:brightness(var(--b,1));flex:none}
+.pg{width:var(--w);aspect-ratio:807/1205;background:var(--page);filter:brightness(var(--b,1));flex:none}
 .pg canvas,.pg img{width:100%;height:100%;display:block;object-fit:contain}
-.pg.blue>img{filter:hue-rotate(185deg)}.pg.blue::after{content:'';position:absolute;inset:0;background:#d9f0ff;mix-blend-mode:multiply;pointer-events:none}
-.mark{text-align:center;padding:6px;color:#bfe3f7;font-weight:600}
+.pg.tint>img{filter:hue-rotate(var(--hue))}.pg.tint::after{content:'';position:absolute;inset:0;background:var(--page);mix-blend-mode:multiply;pointer-events:none}
+.mark{text-align:center;padding:6px;color:var(--mark);font-weight:600}
 </style></head><body>
 <header>
 <select id="sura"></select><select id="juz"></select>
 <label>Page <input id="page" type="number" min="1" max="604"></label>
 <span>Zoom <button id="zo">−</button> <button id="zf" title="Back to fit">100%</button> <button id="zi">+</button></span>
 <label>Brightness <input id="br" type="range" min="40" max="120" value="100"></label>
-<button id="dual">Single page</button><button id="col">Original colour</button>
+<button id="dual">Single page</button><select id="col" aria-label="Colour theme"><option value="blue">Blue (original)</option><option value="original">Original pages</option><option value="gold">Gold</option><option value="purple">Purple</option><option value="royal">Royal blue</option></select>
 <span id="where"></span>
 </header><main id="m"></main>
 <script>
@@ -27,7 +33,7 @@ const JP=[1,...Array.from({length:29},(_,i)=>i?22+20*i:22)];JP[10]=201;JP[6]=121
 const TOP=new Set([1,2,50,77,128,151,177,187,208,249,262,282,305,322,332,342,350,367,377,411,415,418,428,446,453,477,483,496,499,507,511,518,526,542,549,553,556,558,560,562,572,574,582,585,587,591,601,602,603,604]);
 const URLP=p=>`https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/kfgqpc/hafs-wasat/${p}.jpg`;
 const $=id=>document.getElementById(id),m=$('m');
-let dual=true,blue=true,zoom=1,cur=1;
+let dual=true,theme,zoom=1,cur=1;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
 N.forEach((n,i)=>$('sura').add(new Option(`${i+1}. ${n}`,i)));
 JP.forEach((p,i)=>$('juz').add(new Option(`Juz ${i+1}`,i)));
@@ -39,7 +45,7 @@ function load(box){
  const img=new Image();box.img=img;img.decoding='async';img.crossOrigin='anonymous';img.alt='Page '+box.dataset.p;
  img.onload=()=>{if(box.img!==img)return;box.replaceChildren(window.ink?ink(img):img);window.deco&&deco(box)}
  img.onerror=()=>{if(box.img!==img)return;delete box.dataset.on;box.textContent='Could not load page '+box.dataset.p+'. Check your internet and scroll again.';box.style.color='#000'};
- box.classList.toggle('blue',blue);img.src=URLP(box.dataset.p)}
+ box.classList.toggle('tint',theme!=='original');img.src=URLP(box.dataset.p)}
 function drop(b){const c=b.querySelector('canvas');if(c)c.width=c.height=0;b.img=null;b.replaceChildren();delete b.dataset.on}
 const near=new IntersectionObserver(es=>es.forEach(e=>{const b=e.target;if(e.isIntersecting)load(b);else drop(b)}),{root:m,rootMargin:'500px 0px'});
 
@@ -82,13 +88,17 @@ m.onpointerup=m.onpointercancel=()=>{from=null;m.classList.remove('drag')};
 $('zi').onclick=()=>z(zoom+.05);$('zo').onclick=()=>z(zoom-.05);$('zf').onclick=()=>z(1);
 $('br').oninput=e=>{m.style.setProperty('--b',e.target.value/100);store('br',e.target.value)};
 $('dual').onclick=e=>{const p=cur;dual=!dual;e.target.textContent=dual?'Single page':'Two pages';build();go(p)};
-$('col').onclick=e=>{const p=cur;blue=!blue;e.target.textContent=blue?'Original colour':'Blue';build();go(p)};
+function setTheme(t){$('col').value=t;if(!$('col').value)$('col').value=t='blue';theme=t;document.documentElement.dataset.theme=t;
+ document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--main').trim();
+ m.querySelectorAll('.pg').forEach(b=>b.classList.toggle('tint',t!=='original'));store('theme',t)}
+$('col').onchange=e=>setTheme(e.target.value);
+setTheme(store('theme')||'blue');
 let rz,rp;let lw=innerWidth;addEventListener('resize',()=>{if(document.body.classList.contains('app')&&innerWidth===lw)return;lw=innerWidth;rp=rp||cur;clearTimeout(rz);rz=setTimeout(()=>{size();go(rp);rp=0},150)});
 const saved=+store('page')||1,br=store('br');
 if(br){$('br').value=br;$('br').oninput({target:$('br')})}
 build();go(saved);
 </script><style>
-.pg{position:relative}.ov{position:absolute;cursor:pointer}.mask{background:#c5e4f8}.cur{outline:2px dashed #0a66a8;outline-offset:-2px}.hl{background:#ffe60066;mix-blend-mode:multiply}
+.pg{position:relative}.ov{position:absolute;cursor:pointer}.mask{background:#c5e4f8}.cur,.bad{pointer-events:none;mix-blend-mode:multiply}.cur{background:#35c48a40}.bad{background:#ff2d2d73;border-radius:4px}.hl{background:#ffe60066;mix-blend-mode:multiply}
 header button.on{background:#ffd54a}dialog{width:min(560px,92vw);max-height:88vh;border:0;border-radius:12px;padding:16px;color:#123}
 dialog input[type=number]{border:1px solid #89a}.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.grid button{border:1px solid #89a}
 .grid .m1{background:#9be29b}.grid .m2{background:#ffb0a0}
@@ -117,37 +127,63 @@ function ov(box,cls,[x,y,w,h],click){const d=document.createElement('div');d.cla
  Object.assign(d.style,{left:x/8.07+'%',top:y/12.05+'%',width:w/8.07+'%',height:h/12.05+'%'});
  d.onpointerdown=e=>{if(!pen)e.stopPropagation()};d.onclick=click;box.append(d)}
 window.deco=box=>{box.querySelectorAll('.ov').forEach(e=>e.remove());const p=+box.dataset.p;
- if(hifz&&box.dataset.on)(byPage[p]||[]).forEach(i=>{const a=ayat[i];
-  if(!full&&!seen.has(i))segs(i).forEach(g=>ov(box,'mask'+(i===curA?' cur':''),g,()=>{seen.add(i);deco(box)}));
-  else if(i===curA)segs(i).forEach(g=>ov(box,'cur',g))});
+ if(box.dataset.on&&(hifz||rec))(byPage[p]||[]).forEach(i=>{const hide=hifz&&!full&&!seen.has(i);
+  if(hide)segs(i).forEach(g=>ov(box,'mask',g,()=>{seen.add(i);deco(box)}));
+  if(i===curA)segs(i).forEach(g=>ov(box,'cur',g))});
+ if(box.dataset.on&&rec)[...bad,...liveBad].forEach(q=>{if(ayat[W[q]].p===p){const g=wordBox(q);g&&ov(box,'bad',g)}});
  (S.hl[p]||[]).forEach((g,k)=>ov(box,'hl',g,()=>{if(pen){S.hl[p].splice(k,1);save();deco(box)}}))};
 const redraw=()=>m.querySelectorAll('.pg[data-on]').forEach(deco);
-function follow(said,retry){
- const h=norm(said).split(' ').filter(Boolean).slice(-6);if(!h.length)return;
- const score=e=>{let n=0,j=e;for(let k=h.length-1;k>=0&&j>=0;k--){if(words[j]===h[k]){n++;j--}else if(words[j-1]===h[k]){n++;j-=2}}return n};
- const last=h[h.length-1];let best=-1,bs=0;
- if(pos>=0){
-  for(let e=Math.max(0,pos-80);e<Math.min(words.length,pos+40);e++){if(words[e]!==last)continue;const s=score(e),near=Math.abs(e-pos-1),old=Math.abs(best-pos-1);
-   if(s<2&&!(e>=pos&&e<=pos+2))continue;if(s>bs||(s===bs&&near<old)){bs=s;best=e}}}
- if(best<0){
-  let tie=false;(idx[last]||[]).forEach(e=>{const s=score(e);if(s>bs){bs=s;best=e;tie=false}else if(s===bs)tie=true});
-  if(tie){const here=(idx[last]||[]).filter(e=>score(e)===bs&&Math.abs(ayat[W[e]].p-cur)<2);if(here.length===1){best=here[0];tie=false}}
-  if(tie||bs<(pos<0?2:3)){if(!retry&&h.length>2)follow(h.slice(0,-1).join(' '),true);return}
-  if(pos>=0){const said2=h.join(' '),ok=cand&&said2!==cand.t&&best>cand.e&&best-cand.e<=8;
-   if(!ok){if(!cand||said2!==cand.t)cand={e:best,t:said2};return}}}
- cand=null;
- pos=best;const i=W[pos],a=ayat[i],was=curA+':'+seen.size;
- if(curA>=0&&i>curA&&i-curA<6)for(let k=curA;k<i;k++)seen.add(k);
- if(pos===a.last)seen.add(i);
- curA=i;const pg=dual?a.p-(a.p+1)%2:a.p,now=dual?cur-(cur+1)%2:cur;if(pg!==now)go(a.p);if(was!==curA+':'+(seen.size))redraw()}
-function stopMic(){const r=rec;rec=null;r&&r.stop();mic.classList.remove('on');mic.textContent='Recite'}
-async function startMic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Voice following needs Google Chrome.');
- await enter();const r=rec=new R();r.lang='ar-SA';r.continuous=true;r.interimResults=true;
- r.onresult=e=>follow([...e.results].slice(-3).map(x=>x[0].transcript).join(' '));
+let bad=new Set(),liveBad=new Set(),base=-1,miss=0,done_=0,sig='';
+const same=(a,b)=>{if(a===b)return true;if(!a||!b||a.length<4||b.length<4||Math.abs(a.length-b.length)>1)return false;
+ let i=0;while(a[i]===b[i])i++;const l=a.length-b.length;return a.slice(i+(l>=0))===b.slice(i+(l<=0))};
+function locate(h){const t=h.slice(-5),last=t.length-1;if(last<1)return-1;let best=-1,bs=1,tie=false,near=[];
+ for(let k=last;k>=Math.max(0,last-1);k--)for(const e of idx[t[k]]||[]){let n=1,j=e-1;
+  for(let q=k-1;q>=0&&j>=0;q--){if(same(words[j],t[q])){n++;j--}else if(same(words[j-1],t[q])){n++;j-=2}else j--}
+  if(n<2)continue;if(Math.abs(ayat[W[e]].p-cur)<2)near.push([n,e]);
+  if(n>bs){bs=n;best=e;tie=false}else if(n===bs&&e!==best)tie=true}
+ near.sort((a,b)=>b[0]-a[0]);
+ if(near.length&&near[0][0]>=bs&&(!near[1]||near[1][0]<near[0][0]))return near[0][1];
+ return tie?-1:best}
+function align(h,from){let j=from,lost=0,gap=0;const wrong=[];
+ for(const w of h){let k=0;
+  for(let d=1;d<=3;d++)if(same(words[j+d],w)&&(d<3||w.length>2)){k=d;break}
+  if(k){for(let q=1;q<k;q++)wrong.push(j+q);j+=k;lost=gap=0;continue}
+  let rep=false;for(let q=0;q<6;q++)if(same(words[j-q],w)){rep=true;break}
+  if(!rep){lost++;gap++}}
+ return{j,lost,wrong}}
+function follow(said,final){
+ if(!ayat.length)return;const h=norm(said).split(' ').filter(Boolean);if(!h.length)return;
+ let r;
+ if(base<0){const e=locate(h);if(e<0)return;r={j:e,lost:0,wrong:[]}}
+ else{r=align(h,base);if(r.lost>=4){const e=locate(h);if(e>=0){r={j:e,lost:0,wrong:[]};base=-1}}}
+ liveBad=new Set(r.wrong);pos=r.j;
+ if(final){r.wrong.forEach(q=>bad.add(q));liveBad.clear();base=pos}
+ show_()}
+function show_(){
+ let i=W[pos];const a=ayat[i];
+ if(!hifz&&pos===a.last&&ayat[i+1])i++;
+ for(let k=curA;k>=0&&k<i&&i-k<6;k++)seen.add(k);
+ if(pos===a.last)seen.add(W[pos]);
+ const s=i+':'+seen.size+':'+[...bad,...liveBad].join();if(s===sig)return;sig=s;curA=i;
+ const p=ayat[i].p,pg=dual?p-(p+1)%2:p,now=dual?cur-(cur+1)%2:cur;if(pg!==now)go(p);
+ redraw();m.querySelector('.cur')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function wordBox(q){const i=W[q],a=ayat[i],g=segs(i),total=g.reduce((t,x)=>t+x[2],0);let sum=0,before=0,len=0;
+ for(let k=a.first;k<=a.last;k++){const n=words[k].length+1;if(k<q)before+=n;if(k===q)len=n;sum+=n}
+ let s=before/sum*total,w=len/sum*total;
+ for(const[x,y,W_,H_]of g){if(s+w/2<W_){const e=Math.min(W_-s,w);return[x+W_-s-e,y+4,e,H_-8]}s-=W_}
+ return null}
+function reset(){bad.clear();liveBad.clear();base=pos=curA=-1;sig=''}
+function stopMic(){const r=rec;rec=null;r&&r.stop();mic.classList.remove('on');mic.textContent='Recite';reset();redraw()}
+function startMic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return alert('Voice following needs Google Chrome.');
+ reset();data().catch(()=>stopMic());const r=rec=new R();r.lang='ar-SA';r.continuous=true;r.interimResults=true;
+ let at=0;r.onstart=()=>at=0;
+ r.onresult=e=>{if(rec!==r)return;let t='';for(let k=at;k<e.results.length;k++){const x=e.results[k];
+   if(x.isFinal&&k===at){follow(x[0].transcript,true);at++}else t+=' '+x[0].transcript}
+  if(t)follow(t,false)};
  r.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted'){stopMic();alert('Microphone problem: '+e.error)}};
  r.onend=()=>{const again=()=>{if(rec!==r)return;try{r.start()}catch(e){setTimeout(again,500)}};setTimeout(again,100)};
  r.start();mic.classList.add('on');mic.textContent='Stop'}
-async function enter(){await data();if(!hifz){hifz=true;seen.clear();cand=null;curA=pos=-1}hb.textContent='Back to reading';redraw()}
+async function enter(){await data();if(!hifz){hifz=true;seen.clear();curA=-1;sig=''}hb.textContent='Back to reading';redraw()}
 const hb=mk('Hifz mode',()=>{if(!hifz)return enter();stopMic();hifz=full=false;hb.textContent='Hifz mode';fb.textContent='Show page';redraw()});
 const mic=mk('Recite',()=>rec?stopMic():startMic());
 const fb=mk('Show page',b=>{full=!full;b.textContent=full?'Hide ayahs':'Show page';redraw()});
@@ -171,7 +207,7 @@ function dash(){const d=done(),logs=Object.values(S.log);
  <p>Today I memorised pages <input type="number" id="la" min="1" max="604" value="${cur}"> to <input type="number" id="lb" min="1" max="604" value="${cur}"> <button id="lg">Add</button> <button id="un">Undo today</button></p>
  <p>Days a week <input type="number" id="dd" min="1" max="7" value="${S.days}"> Pages a day <input type="number" id="dr" min="0.25" step="0.25" value="${S.rate}"></p>
  <p>Pace used: ${rate.toFixed(2)} pages a day${logs.length?' (from your log)':''}</p>
- <p>Finish juz <select id="tj">${JP.map((_,j)=>`<option value="${j}">${j+1}</option>`).join('')}</select>: <b>${eta(left)}</b></p>
+ <p id="tjp">Sabaq juz <select id="tj">${JP.map((_,j)=>`<option value="${j}">${j+1}</option>`).join('')}</select></p>
  <p>Whole Quran: ${eta(604-d.size)}</p><button id="cl">Close</button>`;
  $('tj').value=tj;const q=s=>$('dlg').querySelectorAll(s),up=()=>{save();dash()};
  q('[data-j]').forEach(e=>e.onclick=()=>{const j=e.dataset.j;S.j[j]=((S.j[j]||0)+1)%3;up()});
@@ -187,7 +223,7 @@ mk('Dashboard',()=>{dash();$('dlg').showModal()});
 size();go(cur);
 </script>
 <style>
-header{background:linear-gradient(#17537a,#124263);box-shadow:0 2px 12px #0005;position:relative;z-index:2;gap:6px 8px;padding:5px 10px}
+header{background:linear-gradient(var(--top),var(--bar));box-shadow:0 2px 12px #0005;position:relative;z-index:2;gap:6px 8px;padding:5px 10px}
 header button,header select,header input[type=number],nav button,#sheet button,#sheet select,#sheet input[type=number],dialog button{height:32px;border-radius:9px;border:1px solid #ffffff26;background:#ffffff14;color:#fff;padding:0 11px;cursor:pointer}
 select option{color:#123}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;touch-action:manipulation;transition:background .15s,transform .08s}button:active{transform:scale(.95)}
 button[data-i]::before{content:'';width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
@@ -195,25 +231,30 @@ header button.on,nav button.on{background:#ffd54a;color:#14283a}
 #dash{background:#ffd54a!important;color:#14283a!important;font-weight:700;box-shadow:0 0 0 3px #ffd54a40}
 body:not(.hz) #show{display:none}[hidden]{display:none!important}
 main.pen{cursor:crosshair;touch-action:none}main{touch-action:pan-x pan-y}.ov.live{pointer-events:none}
-dialog{background:#10293d;color:#eaf4fb;border:1px solid #ffffff26;border-radius:18px;width:min(560px,94vw);box-sizing:border-box}dialog::backdrop{background:#000a}
+dialog{background:var(--panel);color:#eaf4fb;border:1px solid #ffffff26;border-radius:18px;width:min(560px,94vw);box-sizing:border-box}dialog::backdrop{background:#000a}
 dialog select,dialog input[type=number]{background:#fff;color:#123}dialog .grid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
 dialog .grid button{padding:0}dialog .grid .m1{background:#2f8f4e}dialog .grid .m2{background:#c0533d}
 .card{background:#ffffff10;border-radius:12px;padding:10px 12px;margin:8px 0;display:flex;gap:8px;align-items:center}.card div{flex:1}.card small{display:block;opacity:.75}.card.ok{background:#2f8f4e55}
 .week{display:flex;gap:5px}.week i{flex:1;height:8px;border-radius:4px;background:#ffffff1f}.week i.y{background:#ffd54a}
 nav,#sheet{display:none}
 body.app{height:100dvh}body.app header{justify-content:center;padding-top:calc(6px + env(safe-area-inset-top));font-size:13px}body.app #where{margin:0;text-align:center}
-body.app nav{display:flex;background:#124263;padding:6px 4px calc(6px + env(safe-area-inset-bottom));position:relative;z-index:3}
+body.app nav{display:flex;background:var(--bar);padding:6px 4px calc(6px + env(safe-area-inset-bottom));position:relative;z-index:3}
 body.app nav button{flex:1;min-width:0;flex-direction:column;height:52px;padding:2px;gap:3px;border:0;background:none;font-size:11px;line-height:1.1}
 body.app nav button.on{background:#ffd54a}body.app nav button::before{width:22px;height:22px}
-body.app #show{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));height:40px;flex-direction:row;background:#14486b;box-shadow:0 3px 12px #0008;font-size:13px}
+body.app #show{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));height:40px;flex-direction:row;background:var(--main);box-shadow:0 3px 12px #0008;font-size:13px}
 body.app.hz #show{display:inline-flex}
-body.app #sheet.open{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;background:#10293d;border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -6px 30px #0009}
+body.app #sheet.open{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;background:var(--panel);border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -6px 30px #0009}
 .box{display:flex;flex-direction:column;gap:10px}#sheet label{display:flex;justify-content:space-between;align-items:center}#sheet input[type=range]{width:60%}
 #tip{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#000d;padding:8px 14px;border-radius:20px;z-index:5;width:max-content;max-width:86vw;text-align:center;pointer-events:none}
-body.app nav{position:fixed;left:0;right:0;bottom:0;transition:transform .2s;background:#124263ee}body.app nav.away{transform:translateY(100%)}
+body.app nav{position:fixed;left:0;right:0;bottom:0;transition:transform .2s;background:var(--bar)}body.app nav.away{transform:translateY(100%)}
 body.app main{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-.pg.blue>canvas{filter:hue-rotate(185deg)}.pg>img,.pg>canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
+.pg.tint>canvas{filter:hue-rotate(var(--hue))}.pg>img,.pg>canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .spread{content-visibility:auto;contain-intrinsic-size:calc(var(--w)*var(--n,2)) calc(var(--w)*1.4932)}
+header{box-shadow:none;border-bottom:1px solid #ffffff14}
+header button,header select,header input[type=number],#sheet button,#sheet select,dialog button{border-radius:999px;border-color:#ffffff1a}
+body.app nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding:4px;border-radius:22px;border:1px solid #ffffff1f;background:color-mix(in srgb,var(--bar) 86%,transparent);backdrop-filter:blur(14px);box-shadow:0 8px 28px #0006}
+body.app nav button{height:48px;border-radius:18px;opacity:.85}body.app nav button.on{opacity:1}body.app nav.away{transform:translateY(130%)}
+.set{background:#ffffff0d;border-radius:14px;padding:4px 14px;margin:10px 0}.set p{display:flex;justify-content:space-between;align-items:center;gap:8px}.set span{display:flex;gap:4px}.set input{width:56px;text-align:center}
 </style>
 <script>
 const el=(t,id)=>{const e=document.createElement(t);if(id)e.id=id;return e};
@@ -313,15 +354,15 @@ const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return day(d)};
 const pagesOf=r=>{const o=[];r.forEach(([a,b])=>{for(let p=a;p<=b;p++)o.push(p)});return o};
 function plan(){S.rev=S.rev||{};if(!S.plan||S.plan.d!==day(new Date()))S.plan={d:day(new Date()),ok:{}};
  const d=done(),weak=new Set(pagesOf([...Object.keys(S.j).filter(k=>S.j[k]===2).map(k=>jr(+k)),...Object.keys(S.s).filter(k=>S.s[k]===2).map(k=>sr(+k))]));
- const recent=[...new Set(pagesOf([...Array(8).keys()].slice(1).flatMap(n=>S.log[ago(n)]||[])))].sort((a,b)=>a-b);
- const sabaq=pagesOf([jr(S.tj??29)]).filter(p=>!d.has(p)).slice(0,Math.ceil(S.rate));
+ const recent=[...new Set(pagesOf([...Array((S.qd||7)+1).keys()].slice(1).flatMap(n=>S.log[ago(n)]||[])))].sort((a,b)=>a-b);
+ const sabaq=pagesOf([jr(S.tj??29)]).filter(p=>!d.has(p)&&p>=(S.sp||1)).slice(0,Math.ceil(S.rate));
  const old=[...new Set([...d,...weak])].filter(p=>!recent.includes(p)&&!sabaq.includes(p))
   .sort((a,b)=>weak.has(b)-weak.has(a)||(S.rev[a]||'').localeCompare(S.rev[b]||'')||a-b).slice(0,S.mz||8).sort((a,b)=>a-b);
  return{sabaq,sabqi:recent,manzil:old}}
 function streak(){const a=new Set([...Object.keys(S.log),...Object.values(S.rev||{}),...(S.days_||[])]);let n=0,i=a.has(ago(0))?0:1;while(a.has(ago(i++)))n++;return[n,a]}
 const oldDash=dash;
 dash=function(){tj=S.tj??29;const top=$('dlg').scrollTop;oldDash();const D=$('dlg'),today=day(new Date()),now=plan(),[n,act]=streak();
- const rows=[['sabaq','Sabaq (new lesson)'],['sabqi','Sabqi (last 7 days)'],['manzil','Manzil (older revision)']].map(([k,t])=>{const ok=S.plan.ok[k],l=ok||now[k];
+ const rows=[['sabaq','Sabaq (new lesson)'],['sabqi',`Sabqi (last ${S.qd||7} days)`],['manzil','Manzil (older revision)']].map(([k,t])=>{const ok=S.plan.ok[k],l=ok||now[k];
   return`<div class="card${ok?' ok':''}"><div><b>${t}</b><small>${l.length?'Pages '+txt(l):'Nothing due'}</small></div>${l.length?`<button data-o="${l[0]}">Open</button><button data-t="${k}">${ok?'Undo':'Done'}</button>`:''}</div>`}).join('');
  const marked=Object.keys(S.hl).filter(p=>S.hl[p].length).map(Number);
  const rest=el('details');rest.open=!!dash.more;rest.innerHTML='<summary>Progress, targets and backup</summary>';
@@ -329,8 +370,13 @@ dash=function(){tj=S.tj??29;const top=$('dlg').scrollTop;oldDash();const D=$('dl
  D.querySelector('h3').insertAdjacentHTML('afterend',`<p>${n} day streak</p><div class="week">${[6,5,4,3,2,1,0].map(i=>`<i class="${act.has(ago(i))?'y':''}"></i>`).join('')}</div>${rows}
  <p>Pages with your highlights: ${marked.map(p=>`<button data-o="${p}">${p}</button>`).join(' ')||'none yet'}</p>`);
  D.append(rest,cl);rest.ontoggle=()=>dash.more=rest.open;
- rest.insertAdjacentHTML('beforeend','<p>Manzil pages a day <input type="number" id="mz" min="1" max="60"></p><p><button id="ex">Save backup</button> <button id="im">Restore backup</button><input type="file" id="fi" accept=".json" hidden></p>');
- $('mz').value=S.mz||8;$('mz').onchange=e=>{S.mz=+e.target.value||8;save();dash()};
+ const set=el('div');set.className='set';set.innerHTML='<h4>My plan</h4>';set.append($('tjp'));
+ set.insertAdjacentHTML('beforeend',[['sp','Sabaq starts at page',S.sp||''],['dr2','Sabaq pages a day',Math.ceil(S.rate)],['qd','Sabqi covers last (days)',S.qd||7],['mz','Manzil pages a day',S.mz||8]].map(([i,t,v])=>`<p>${t}<span><button data-n="${i}" data-d="-1">−</button><input type="number" id="${i}" value="${v}" min="1"><button data-n="${i}" data-d="1">+</button></span></p>`).join(''));
+ D.querySelector('.week').after(set);
+ rest.insertAdjacentHTML('beforeend','<p><button id="ex">Save backup</button> <button id="im">Restore backup</button><input type="file" id="fi" accept=".json" hidden></p>');
+ const put=(i,v)=>{v=Math.max(1,Math.round(+v)||1);if(i==='dr2')S.rate=v;else S[i]=Math.min(v,i==='sp'?604:60);delete S.plan.ok[i==='qd'?'sabqi':i==='mz'?'manzil':'sabaq'];save();dash()};
+ set.querySelectorAll('input').forEach(e=>e.onchange=()=>put(e.id,e.value));
+ set.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>put(b.dataset.n,(+$(b.dataset.n).value||0)+ +b.dataset.d));
  $('tj').onchange=e=>{S.tj=+e.target.value;save();dash()};
  D.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{D.close();go(+b.dataset.o)});
  D.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t,ok=S.plan.ok[k];
