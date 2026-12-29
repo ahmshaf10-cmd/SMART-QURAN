@@ -394,3 +394,78 @@ setView(pref?pref==='app':matchMedia('(pointer:coarse) and (max-width:900px),(di
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
 </body></html>
+<style>
+body.quiet nav{transform:translateY(130%)!important}
+#tbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;align-items:center;width:max-content;max-width:94vw;padding:8px 12px;border-radius:999px;background:var(--panel);color:#fff;box-shadow:0 8px 28px #0008}#tbar[hidden]{display:none}
+#tbar button{height:34px;border:0;border-radius:999px;padding:0 14px;background:#ffd54a;color:#14283a;font-weight:700}
+dialog{box-shadow:0 24px 60px #000a;font-family:system-ui,sans-serif}dialog h3{margin-top:0}dialog button{margin:2px}
+main{overscroll-behavior:contain}
+</style>
+<script>
+S.m=S.m||{};const WEEK=6048e5,prune=()=>{for(const q in S.m)if(Date.now()-S.m[q].t>WEEK)delete S.m[q]};prune();
+let sess=new Set(),T=null,liveKind={};
+const txt=q=>{const a=ayat[W[q]];return a.t.split(' ').filter(w=>norm(w).trim())[q-a.first]||''};
+const ref=i=>`${N[ayat[i].s-1]} ${ayat[i].s}:${ayat[i].v}`;
+align=function(h,from){let j=from,lost=0;const wrong=[],ok=[],kind={};
+ for(const w of h){let k=0,near=false;
+  for(let d=1;d<=4&&!k;d++)if(words[j+d]===w&&(d<3||w.length>2))k=d;
+  if(!k&&same(words[j+1],w)){k=1;near=true}
+  if(k){for(let q=1;q<k;q++){wrong.push(j+q);kind[j+q]='missed or changed'}j+=k;lost=0;
+   if(near){wrong.push(j);kind[j]='letter'}else ok.push(j);continue}
+  if(![0,1,2,3,4,5].some(q=>words[j-q]===w))lost++}
+ return{j,lost,wrong,ok,kind}};
+const record=(q,k)=>{S.m[q]={t:Date.now(),k};sess.add(q);bad.add(q)};
+follow=function(said,final){if(!ayat.length)return;const h=norm(said).split(' ').filter(Boolean);if(!h.length)return;
+ let r;const none=e=>({j:e,lost:0,wrong:[],ok:[],kind:{}});
+ if(base<0){const e=locate(h);if(e<0)return;r=none(e)}
+ else{r=align(h,base);if(!T&&r.lost>=5){const e=locate(h);if(e>=0){r=none(e);base=-1}}}
+ const end=T?ayat[T.i].last:words.length-1;pos=Math.min(r.j,end);
+ r.wrong=r.wrong.filter(q=>q<=end);liveBad=new Set(r.wrong);liveKind=r.kind;
+ if(final){r.wrong.forEach(q=>record(q,r.kind[q]));r.ok.forEach(q=>{if(q<=end&&!sess.has(q))delete S.m[q]});liveBad.clear();base=pos;save()}
+ show_();if(T&&pos>=end)answer()};
+const stop0=stopMic;
+stopMic=function(){if(!rec)return stop0();liveBad.forEach(q=>record(q,liveKind[q]));save();const n=sess.size;stop0();sess=new Set();document.body.classList.remove('quiet');
+ if(!T)box(`<h3>Session finished</h3><p>${n} mistake${n===1?'':'s'}</p><button id="vm">View mistakes</button>`,{vm:mistakes})};
+const start0=startMic;startMic=function(){sess=new Set();start0();if(rec)document.body.classList.add('quiet')};
+let nt;const peek=()=>{if(!rec)return;document.body.classList.remove('quiet');clearTimeout(nt);nt=setTimeout(()=>rec&&document.body.classList.add('quiet'),1800)};
+['pointerdown','pointermove'].forEach(e=>addEventListener(e,peek,{passive:true}));
+function box(html,on={}){const d=$('dlg');d.innerHTML=html+' <button id="x">Close</button>';for(const k in on)$(k).onclick=on[k];$('x').onclick=()=>d.close();if(!d.open)d.showModal()}
+async function mistakes(){await data();prune();save();const g={};for(const q in S.m)(g[W[q]]=g[W[q]]||[]).push(+q);const ids=Object.keys(g).map(Number);
+ box(`<h3>Mistakes (last 7 days)</h3>${ids.map(i=>`<div class="card"><div><b>${ref(i)}</b><small dir="rtl">${g[i].map(q=>txt(q)).join(' ، ')}</small><small>${[...new Set(g[i].map(q=>S.m[q].k))]}</small></div><button data-go="${i}">Go</button><button data-pr="${i}">Practise</button></div>`).join('')||'<p>None.</p>'}`,ids.length?{all:()=>run([{name:'You',list:shuffle(ids)}],true)}:{});
+ if(ids.length)$('x').insertAdjacentHTML('beforebegin','<button id="all">Practise all</button>'),$('all').onclick=()=>run([{name:'You',list:shuffle(ids)}],true);
+ $('dlg').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{$('dlg').close();go(ayat[b.dataset.go].p)});
+ $('dlg').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>run([{name:'You',list:[+b.dataset.pr]}],true))}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function pick(lo,hi,n){const all=[];for(let i=lo;i<=hi;i++)all.push(i);const weak=new Set(Object.keys(S.m).map(q=>W[q]));
+ const w=shuffle(all.filter(i=>weak.has(i))),o=shuffle(all.filter(i=>!weak.has(i))),out=[];
+ while(out.length<n&&(w.length||o.length))out.push((w.length&&(Math.random()<.65||!o.length)?w:o).pop());return out}
+async function setup(players){await data();const opt=(a,s=0)=>a.map((t,i)=>`<option value="${i}" ${i===s?'selected':''}>${t}</option>`).join('');
+ const J=opt(JP.map((_,j)=>'Juz '+(j+1)),29),U=opt(N.map((n,i)=>`${i+1}. ${n}`));
+ const row=p=>`<div class="set" data-p="${p}">${players>1?`<p>Name <input class="nm" value="Player ${p+1}"></p>`:''}<p>Choose by <select class="by"><option value="j">Juz</option><option value="s">Surah and ayah</option></select></p>
+  <p class="j">From <select class="j1">${J}</select> to <select class="j2">${J}</select></p><p class="s" hidden>From <select class="s1">${U}</select><input type="number" class="a1" value="1" min="1"></p><p class="s" hidden>To <select class="s2">${U}</select><input type="number" class="a2" value="286" min="1"></p></div>`;
+ box(`<h3>${players>1?'Multiplayer test':'Test'}</h3>${[...Array(players).keys()].map(row).join('')}<p>Questions each <select id="qn">${[10,20,30,40,50].map(n=>`<option>${n}</option>`).join('')}</select></p><p><label><input type="checkbox" id="um" checked> Use microphone</label></p><button id="go">Start</button>`,{go:()=>{
+  const P=[...$('dlg').querySelectorAll('[data-p]')].map(d=>{const v=c=>d.querySelector('.'+c)?.value;let ids;
+   if(v('by')==='j'){const[x,y]=[+v('j1'),+v('j2')].sort((a,b)=>a-b),a=jr(x)[0],b=jr(y)[1];ids=ayat.map((z,i)=>z.p>=a&&z.p<=b?i:-1).filter(i=>i>=0)}
+   else{const f=(s,a)=>{const l=ayat.map((z,i)=>z.s===s+1?i:-1).filter(i=>i>=0);return l[Math.min(l.length,Math.max(1,a))-1]};ids=[f(+v('s1'),+v('a1')),f(+v('s2'),+v('a2'))].sort((a,b)=>a-b)}
+   return{name:(v('nm')||'You').replace(/</g,''),list:pick(ids[0],ids[ids.length-1],+$('qn').value)}});
+  run(P,$('um').checked)}});
+ $('dlg').querySelectorAll('.by').forEach(s=>s.onchange=()=>{const d=s.closest('[data-p]');d.querySelectorAll('.j,.s').forEach(e=>e.hidden=!e.classList.contains(s.value))})}
+const bar=el('div');bar.id='tbar';bar.hidden=true;document.body.append(bar);
+function run(P,useMic){$('dlg').close();if(rec)stopMic();P.forEach(p=>{p.miss=0;p.pts=0});T={P,useMic,n:0,max:Math.max(...P.map(p=>p.list.length))*P.length};ask()}
+function tb(t,btns){bar.hidden=false;bar.innerHTML=`<span>${t}</span>`;for(const[l,f]of btns){const b=el('button');b.textContent=l;b.onclick=f;bar.append(b)}}
+function quit(){T=null;if(rec)stopMic();bar.hidden=true;hifz=full=false;hb.textContent='Hifz mode';redraw()}
+async function ask(){if(!T)return;while(T.n<T.max&&T.P[T.n%T.P.length].list[T.n/T.P.length|0]===undefined)T.n++;if(T.n>=T.max)return results();
+ const p=T.P[T.n%T.P.length],i=p.list[T.n/T.P.length|0];if(rec)stopMic();await enter();if(!T)return;T.i=i;T.p=p;T.done=false;full=false;seen.clear();curA=i;
+ const prompt=i>0&&ayat[i-1].s===ayat[i].s;for(let k=0;k<i;k++)seen.add(k);go(ayat[i].p);
+ if(T.useMic){startMic();base=ayat[i].first-1}redraw();
+ tb(`${p.name}: ${prompt?'recite the next ayah':'recite the first ayah of '+N[ayat[i].s-1]}`,[[T.useMic?'Done':'Show',()=>answer(true)],['Quit',quit]])}
+function answer(gaveUp){if(!T||T.done)return;const a=ayat[T.i];const finish=()=>{const n=[...sess].filter(q=>W[q]===T.i).length;T.p.miss+=n;T.p.pts+=Math.max(0,10-n);seen.add(T.i);if(rec)stopMic();redraw();T.n++;
+   tb(n?`${n} mistake${n>1?'s':''}`:'Correct',[['Next',ask],['Quit',quit]])};
+ T.done=true;
+ if(T.useMic){if(gaveUp){liveBad.forEach(q=>record(q,liveKind[q]));for(let q=Math.max(pos,a.first-1)+1;q<=a.last;q++)record(q,'not said');save()}
+  const red=[...sess].filter(q=>W[q]===T.i);finish();red.forEach(q=>bad.add(q));rec=rec||{stop(){}};redraw();rec=null}
+ else{seen.add(T.i);redraw();tb('Did you get it right?',[['Yes',()=>{for(let q=a.first;q<=a.last;q++)delete S.m[q];save();finish()}],['No',()=>{for(let q=a.first;q<=a.last;q++)record(q,'marked wrong');save();finish()}]])}}
+function results(){const P=[...T.P].sort((a,b)=>a.miss-b.miss);quit();
+ box(`<h3>${P.length>1?(P[0].miss===P[1].miss?'Draw':P[0].name+' wins'):'Test finished'}</h3>${P.map(p=>`<p>${p.name}: ${p.miss} mistakes, ${p.pts} points</p>`).join('')}<button id="vm">View mistakes</button>`,{vm:mistakes})}
+const dash0=dash;dash=function(){dash0();const h=$('dlg').querySelector('h3'),r=el('p');for(const[l,f]of[['Test',()=>setup(1)],['2 players',()=>setup(2)],['Mistakes',mistakes]]){const b=el('button');b.textContent=l;b.onclick=f;r.append(b,' ')}h.after(r)};
+</script>
