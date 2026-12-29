@@ -469,3 +469,84 @@ function results(){const P=[...T.P].sort((a,b)=>a.miss-b.miss);quit();
  box(`<h3>${P.length>1?(P[0].miss===P[1].miss?'Draw':P[0].name+' wins'):'Test finished'}</h3>${P.map(p=>`<p>${p.name}: ${p.miss} mistakes, ${p.pts} points</p>`).join('')}<button id="vm">View mistakes</button>`,{vm:mistakes})}
 const dash0=dash;dash=function(){dash0();const h=$('dlg').querySelector('h3'),r=el('p');for(const[l,f]of[['Test',()=>setup(1)],['2 players',()=>setup(2)],['Mistakes',mistakes]]){const b=el('button');b.textContent=l;b.onclick=f;r.append(b,' ')}h.after(r)};
 </script>
+<style>
+:root{--gold:#e8c268}
+body{background-image:radial-gradient(circle at 50% -10%,#e8c2681f,transparent 55%)}
+header,body.app nav{border-color:#e8c26866!important}
+header button,header select,#sheet button,#sheet select,body.app nav button{border:1px solid #e8c26855;font-weight:600}
+button:hover{box-shadow:0 0 12px #e8c26877}#where{cursor:pointer}
+dialog{border:1px solid #e8c268aa;background:linear-gradient(160deg,var(--panel),var(--bg));box-shadow:0 0 40px #e8c26833,0 24px 60px #000c}
+dialog h3{color:var(--gold);letter-spacing:.04em}dialog button{border:1px solid #e8c26888;min-height:34px}
+button.gold{background:linear-gradient(135deg,#f7dc8e,#c99a35);color:#1b1405;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles button{height:auto!important;flex-direction:column;padding:12px 4px;border-radius:16px!important;background:linear-gradient(160deg,#f7dc8e,#b9872a)!important;color:#1b1405!important;box-shadow:0 0 18px #e8c26866}.tiles .t0{font-size:26px}.tiles .t1{font-weight:800}.tiles .t2{font-size:11px}
+.mc{border:1px solid #e8c26855;background:#ffffff0d;border-radius:14px;padding:10px 12px;margin:8px 0}.ar{font-size:24px;line-height:2;margin:6px 0}mark{background:#e5484d;color:#fff;border-radius:6px;padding:0 5px}
+.tag{display:inline-block;background:#e5484d33;border:1px solid #e5484d88;border-radius:99px;padding:2px 9px;margin:2px;font-size:12px}.pill{font-size:12px;background:#e5484d;color:#fff;border-radius:99px;padding:2px 9px}
+#sq{width:100%;box-sizing:border-box;font-size:17px;padding:12px 18px;border-radius:99px;border:1px solid var(--gold);background:#ffffff12;color:#fff;margin-bottom:8px}#res{max-height:50vh;overflow:auto}
+dialog button.row{display:flex;width:100%;justify-content:space-between;margin:4px 0;height:44px}
+#tbar{flex-wrap:wrap;justify-content:center;border-radius:20px;border:1px solid #e8c268aa}#tbar em{width:100%;display:flex;gap:6px;justify-content:center;font-style:normal}#tbar em i{font-style:normal;padding:3px 10px;border-radius:99px;background:#ffffff14}#tbar em i.on{background:var(--gold);color:#1b1405}
+#turn{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:9;pointer-events:none;padding:20px 40px;border-radius:24px;background:#0d1b2af2;border:2px solid var(--gold);color:var(--gold);font-size:34px;font-weight:800;text-align:center;box-shadow:0 0 50px #e8c26888}#turn small{display:block;font-size:13px;color:#fff}
+.win{text-align:center}.cup{font-size:64px;animation:pop .7s}@keyframes pop{from{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}.rank{display:flex;justify-content:space-between;gap:8px}
+body.hard #where{visibility:hidden}body.hard .pg::before{content:'';position:absolute;left:0;right:0;top:0;height:7%;background:var(--panel);z-index:1}
+</style>
+<script>
+const oneOff=(a,b)=>!!a&&!!b&&a!==b&&(same(a,b)||(a.length===3&&b.length===3&&[0,1,2].filter(i=>a[i]!==b[i]).length===1));
+align=function(h,from){let j=from,lost=0;const wrong=[],ok=[],kind={};
+ for(const w of h){let k=words[j+1]===w?1:0,near=false;
+  if(!k&&oneOff(words[j+1],w)&&words[j+2]!==w){k=1;near=true}
+  for(let d=2;d<=4&&!k;d++)if(words[j+d]===w&&(d<3||w.length>2))k=d;
+  if(k){for(let q=1;q<k;q++){wrong.push(j+q);kind[j+q]='missed'}j+=k;lost=0;if(near){wrong.push(j);kind[j]='letter'}else ok.push(j);continue}
+  if(![0,1,2,3,4,5].some(q=>words[j-q]===w))lost++}
+ return{j,lost,wrong,ok,kind}};
+const locate0=locate;locate=function(h){const w=h[h.length-1];
+ if(h.length===1&&w.length>4){const c=(idx[w]||[]).filter(e=>Math.abs(ayat[W[e]].p-cur)<2);return c.length===1?c[0]:-1}return locate0(h)};
+const follow0=follow;follow=function(said,final){if(!T&&base<0&&ayat.length){const h=norm(said).split(' ').filter(Boolean),e=h.length?locate(h):-1;
+  if(e>=0){const g=e-h.length+1;let s=g;for(const d of[0,-1,-2,-3,1,2,3])if(words[g+d]===h[0]){s=g+d;break}base=Math.max(0,s)-1}}
+ follow0(said,final)};
+const LABEL={letter:'Changed letter','missed':'Missed or wrong word','not said':'Not said','marked wrong':'Marked wrong'};
+mistakes=async function(){await data();prune();save();const g={};for(const q in S.m)(g[W[q]]=g[W[q]]||[]).push(+q);const ids=Object.keys(g).map(Number);
+ box(`<h3>✦ Mistakes <span class="pill">${Object.keys(S.m).length} words</span></h3>${ids.map(i=>{const a=ayat[i];let line='';for(let q=a.first;q<=a.last;q++)line+=S.m[q]?`<mark>${wtxt(q)}</mark> `:wtxt(q)+' ';
+  return`<div class="mc"><b>${ref(i)}</b><div class="ar" dir="rtl">${line}</div>${g[i].map(q=>`<span class="tag"><bdi>${wtxt(q)}</bdi> · ${LABEL[S.m[q].k]||'Wrong'}</span>`).join('')}<p><button data-go="${i}">Go to page</button><button data-pr="${i}" class="gold">Practise</button></p></div>`}).join('')||'<p>No mistakes saved. ✨</p>'}${ids.length?'<button id="all" class="gold">Practise all</button>':''}`);
+ const D=$('dlg'),start=list=>run([{name:'You',list}],true);
+ D.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{D.close();go(ayat[b.dataset.go].p)});
+ D.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>start([+b.dataset.pr]));
+ if(ids.length)$('all').onclick=()=>start(shuffle(ids))};
+let hard=false,last='';
+const setup0=setup;setup=async function(n){await setup0(n);const D=$('dlg');D.querySelectorAll('.nm').forEach(e=>{e.value='';e.placeholder='Player name'});
+ $('um').closest('p').insertAdjacentHTML('afterend','<p><label><input type="checkbox" id="hm"> Hard mode: hide surah and juz</label></p>');const g=$('go'),f=g.onclick;g.onclick=()=>{hard=$('hm').checked;last='';D.querySelectorAll('.nm').forEach((e,i)=>e.value=e.value.trim()||'Player '+(i+1));f()}};
+const tb0=tb;tb=function(t,btns){if(hard)t=t.replace(/the first ayah of .*/,'the first ayah of this surah');
+ const many=T&&T.P.length>1;tb0((many?`<em>${T.P.map(p=>`<i class="${p===T.p?'on':''}">${p.name} <b>${p.pts}</b></i>`).join('')}</em>`:'')+t,btns);
+ document.body.classList.toggle('hard',hard&&!!T)};
+const ask0=ask;ask=async function(){await ask0();if(T&&T.P.length>1&&T.p){const s=el('div');s.id='turn';s.innerHTML=`<small>Turn</small>${T.p.name}`;document.body.append(s);setTimeout(()=>s.remove(),1400)}};
+const quit0=quit;quit=function(){quit0();document.body.classList.remove('hard')};
+const record0=results;results=function(){T.P.forEach(p=>p.pts=p.pts-0);const P=[...T.P].sort((a,b)=>a.miss-b.miss||b.pts-a.pts),draw=P[1]&&P[0].miss===P[1].miss&&P[0].pts===P[1].pts;quit();
+ box(`<div class="win"><div class="cup">${draw?'🤝':'🏆'}</div><h3>${P.length<2?'Test finished':draw?"It's a draw!":P[0].name+' wins!'}</h3></div>${P.map((p,i)=>`<div class="mc rank"><b>${['🥇','🥈','🥉'][i]||i+1} ${p.name}</b><span>${p.pts>0?'+':''}${p.pts} points · ${p.miss} mistakes</span></div>`).join('')}<button id="vm" class="gold">View mistakes</button>`,{vm:mistakes})};
+const answer0=answer;answer=function(g){const t=T,p=t&&t.p,m=p&&p.miss,s=p&&p.pts,was=t&&t.done;answer0(g);if(!t||was)return;
+ const score=()=>{const n=p.miss-m;p.pts=s+(n?-n:10)};if(t.useMic){score();const sp=bar.querySelector('em i.on b');if(sp)sp.textContent=p.pts}
+ else bar.querySelectorAll('button').forEach(b=>{const f=b.onclick;if(b.textContent!=='Quit')b.onclick=()=>{f();score()}})};
+const dash1=dash;dash=function(){dash1();const r=$('dlg').querySelector('h3').nextElementSibling;r.className='tiles';
+ [...r.querySelectorAll('button')].forEach((b,i)=>b.innerHTML=[['🎯','Test','Check your hifz'],['⚔️','2 players','Challenge a friend'],['📌','Mistakes','Fix weak words']][i].map((x,k)=>`<span class="t${k}">${x}</span>`).join(''))};
+function find(){box('<h3>✦ Go to</h3><input id="sq" placeholder="Surah, juz 5, page 120 or 2:255" autocomplete="off"><div id="res"></div>');
+ const close=p=>{$('dlg').close();go(p)},show=()=>{const v=$('sq').value.trim().toLowerCase(),flat=t=>t.toLowerCase().replace(/[^a-z0-9]/g,''),out=[];let m;
+  if(m=v.match(/^(juz|j)\s*(\d+)$/))JP[m[2]-1]&&out.push([`Juz ${m[2]}`,JP[m[2]-1]]);
+  else if(m=v.match(/^(page|p)\s*(\d+)$/))+m[2]>0&&+m[2]<605&&out.push([`Page ${m[2]}`,+m[2]]);
+  else if(m=v.match(/^(\d+)[: ](\d+)$/)){const a=ayat.find(a=>a.s==m[1]&&a.v==m[2]);a&&out.push([`${N[a.s-1]} ${a.s}:${a.v}`,a.p])}
+  else{if(/^\d+$/.test(v)&&+v>0&&+v<605)out.push([`Page ${v}`,+v]);N.forEach((n,i)=>{if(!v||flat(n).includes(flat(v))||v==i+1)out.push([`${i+1}. ${n}`,SP[i]])})}
+  $('res').innerHTML=out.map(([t,p])=>`<button class="row" data-p="${p}"><b>${t}</b><small>page ${p}</small></button>`).join('')||'<p>No match</p>';
+  $('res').querySelectorAll('button').forEach(b=>b.onclick=()=>close(+b.dataset.p))};
+ $('sq').oninput=show;$('sq').onkeydown=e=>{if(e.key==='Enter')$('res').querySelector('button')?.click()};show();$('sq').focus();data().then(show)}
+addEventListener('click',e=>{const b=e.target.closest('button,#where');if(b&&(b.id==='where'||b.textContent.trim()==='Go to')){e.stopImmediatePropagation();e.preventDefault();find()}},true);
+const sb=mk('🔍 Search',find);
+</script>
+<style>
+header{background:linear-gradient(180deg,#ffffff12,#0000 60%),var(--bar)!important;border-bottom:1px solid #e8c26866!important;box-shadow:0 4px 22px #e8c26826!important}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#0000,#f7dc8e,#7fe7ff,#f7dc8e,#0000);pointer-events:none}
+header button,header select,header input[type=number]{background:#06101c66;border:1px solid #e8c26840!important;transition:box-shadow .2s,border-color .2s,transform .1s}
+header button:hover,header select:hover{border-color:#7fe7ff!important;box-shadow:0 0 12px #7fe7ff66}
+header input[type=range],#sheet input[type=range]{accent-color:#e8c268}
+body.app nav{background:linear-gradient(180deg,#ffffff1a,#0000),color-mix(in srgb,var(--bg) 82%,transparent)!important;border:1px solid #e8c26888!important;box-shadow:0 0 24px #e8c2683d,0 10px 30px #0009!important;backdrop-filter:blur(14px)}
+body.app nav button{border:0!important;background:none;color:#cfe3f3;box-shadow:none;position:relative}
+body.app nav button.on,header button.on,#dash{background:linear-gradient(135deg,#f7dc8e,#c99a35)!important;color:#14202e!important;box-shadow:0 0 18px #e8c26899!important}
+body.app nav button.on::after{content:'';position:absolute;bottom:3px;width:18px;height:3px;border-radius:3px;background:#14202e}
+#mic-none{}button.on{opacity:1}
+#sheet.open{border-top:1px solid #e8c26888!important;box-shadow:0 -8px 34px #e8c26833!important}
+</style>
