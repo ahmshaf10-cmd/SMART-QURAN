@@ -666,3 +666,26 @@ dialog,#side{overscroll-behavior:contain;contain:content}
 <script>
 data().catch(()=>{});
 </script>
+<style>
+header{position:fixed!important;left:0;right:0;top:0;z-index:6!important;transition:transform .25s;padding-block:4px!important;gap:4px 6px!important;font-size:12.5px}
+header button,header select,header input[type=number]{height:27px!important;font-size:12.5px;padding-block:0}
+body.gone header{transform:translateY(-115%);pointer-events:none}
+body.gone nav,body.locked nav{transform:translateY(140%)!important;pointer-events:none}
+body.gone #side{top:0!important}
+#unlock{position:fixed;right:10px;top:10px;z-index:8;width:38px;height:38px;border-radius:50%;border:1px solid #e8c268;background:#04070fcc;color:#fff;font-size:17px;cursor:pointer;opacity:.7}#unlock[hidden]{display:none}
+</style>
+<script>
+(()=>{let lock=false,t;const B=document.body,u=el('button');u.id='unlock';u.textContent='🔓';u.title='Unlock bars';u.setAttribute('aria-label','Unlock bars');u.hidden=true;B.append(u);
+const micOn=()=>!!rec||[...document.querySelectorAll('button.on')].some(b=>b.textContent.includes('Stop recording'));
+const busy=()=>document.querySelector('dialog[open],#sheet.open')||document.activeElement?.matches('header select,header input');
+const hide=()=>{if(busy())return wait();B.classList.add('gone')};
+const wait=()=>{clearTimeout(t);t=setTimeout(hide,micOn()?2000:5000)};
+const sync=()=>{const l=lock&&micOn();B.classList.toggle('locked',l);u.hidden=!l;if(l)B.classList.add('gone')};
+const show=()=>{sync();if(B.classList.contains('locked'))return;B.classList.remove('gone');wait()};
+let last=0;addEventListener('pointermove',()=>{const n=Date.now();if(n-last>200){last=n;show()}},{passive:true});
+['pointerdown','keydown'].forEach(e=>addEventListener(e,show,{passive:true,capture:true}));
+mk('🔒 Lock bars',b=>{lock=!lock;b.classList.toggle('on',lock);b.textContent=lock?'🔒 Bars locked':'🔒 Lock bars';sync()});
+u.onclick=e=>{e.stopPropagation();lock=false;const b=[...document.querySelectorAll('button')].find(b=>b.textContent==='🔒 Bars locked');if(b){b.textContent='🔒 Lock bars';b.classList.remove('on')}show()};
+let was=false;setInterval(()=>{const on=micOn();if(on!==was){was=on;sync();if(on)wait()}},400);
+requestAnimationFrame(()=>{size();go(cur)});wait()})();
+</script>
